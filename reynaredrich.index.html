@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ruang pribadi</title>
+<title>Nazwa's Space</title>
 <meta name="claude:search" content="A personal website starter with three tabs: an About me page, a habit tracker with a 7-day grid and streaks, and a private journal with mood tags. Data is saved in the browser. Dark night-city look with a light theme option. Also called a personal dashboard, life log or digital notebook.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 /* Layout: one narrow column, sticky tab bar on top, three views switched by hash. Night-city palette: ink blue ground, sodium-lamp amber accent. */
 :root {
-  --bg: #f3f4f7;
+  --bg: #e9e9ec;
   --surface: #ffffff;
-  --line: #d9dce5;
-  --fg: #171b2c;
-  --muted: #5d6479;
-  --accent: #b45f06;
-  --accent-soft: #fbe7cf;
+  --line: #d8d8dc;
+  --fg: #121212;
+  --muted: #6b6b72;
+  --accent: #121212;
+  --accent-soft: #e2e2e6;
   --on-accent: #ffffff;
   --good: #1f7a4d;
   --danger: #b3261e;
@@ -24,14 +24,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1220; --surface: #151c30; --line: #263050; --fg: #e8eaf2; --muted: #98a1bc;
-    --accent: #f4b45a; --accent-soft: #3a2e1c; --on-accent: #1a1204; --good: #5fd39a; --danger: #ff8a80;
+    --bg: #0c0c0c; --surface: #1e1e1e; --line: #2c2c2c; --fg: #ececec; --muted: #9a9a9a;
+    --accent: #f2f2f2; --accent-soft: #2c2c2c; --on-accent: #121212; --good: #9bd3ae; --danger: #ff8a80;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1220; --surface: #151c30; --line: #263050; --fg: #e8eaf2; --muted: #98a1bc;
-  --accent: #f4b45a; --accent-soft: #3a2e1c; --on-accent: #1a1204; --good: #5fd39a; --danger: #ff8a80;
+  --bg: #0c0c0c; --surface: #1e1e1e; --line: #2c2c2c; --fg: #ececec; --muted: #9a9a9a;
+  --accent: #f2f2f2; --accent-soft: #2c2c2c; --on-accent: #121212; --good: #9bd3ae; --danger: #ff8a80;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
