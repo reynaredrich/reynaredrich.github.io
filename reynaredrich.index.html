@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruang pribadi</title>
+<meta name="claude:search" content="A personal website starter with three tabs: an About me page, a habit tracker with a 7-day grid and streaks, and a private journal with mood tags. Data is saved in the browser. Dark night-city look with a light theme option. Also called a personal dashboard, life log or digital notebook.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one narrow column, sticky tab bar on top, three views switched by hash. Night-city palette: ink blue ground, sodium-lamp amber accent. */
+:root {
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --line: #d9dce5;
+  --fg: #171b2c;
+  --muted: #5d6479;
+  --accent: #b45f06;
+  --accent-soft: #fbe7cf;
+  --on-accent: #ffffff;
+  --good: #1f7a4d;
+  --danger: #b3261e;
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1220; --surface: #151c30; --line: #263050; --fg: #e8eaf2; --muted: #98a1bc;
+    --accent: #f4b45a; --accent-soft: #3a2e1c; --on-accent: #1a1204; --good: #5fd39a; --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1220; --surface: #151c30; --line: #263050; --fg: #e8eaf2; --muted: #98a1bc;
+  --accent: #f4b45a; --accent-soft: #3a2e1c; --on-accent: #1a1204; --good: #5fd39a; --danger: #ff8a80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; }
+.tabs { display: flex; gap: 4px; }
+.tabs a { padding: 6px 14px; border-radius: 999px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.tabs a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+main { padding-block: 28px 64px; }
+.view { display: none; flex-direction: column; gap: 24px; }
+.view.on { display: flex; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.head h2 { font-size: 1.6rem; }
+.sub { color: var(--muted); font-size: .9rem; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.btn { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
+.btn.tiny { padding: 2px 8px; font-size: .8rem; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.in { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; width: 100%; min-width: 0; }
+textarea.in { resize: vertical; min-height: 110px; }
+
+/* about */
+.hello { font-size: clamp(2rem, 7vw, 3rem); font-weight: 700; }
+.hello em { font-style: normal; color: var(--accent); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.fact span:first-child { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.form-grid { display: grid; gap: 14px; }
+
+/* habits */
+.legend, .row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 34px) 56px; align-items: center; gap: 6px; }
+.legend { padding: 0 18px; font-size: .75rem; color: var(--muted); text-align: center; }
+.legend .today { color: var(--accent); font-weight: 600; }
+.habit-list { display: flex; flex-direction: column; gap: 8px; }
+.row { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 18px; }
+.hname { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.hname small { display: block; color: var(--muted); font-weight: 400; font-size: .78rem; }
+.dot { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; padding: 0; }
+.dot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.streak { text-align: right; font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+.streak small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: .7rem; }
+.add { display: flex; gap: 8px; }
+.summary { display: flex; gap: 24px; flex-wrap: wrap; }
+.summary b { font-family: var(--font-display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.summary span { display: block; color: var(--muted); font-size: .8rem; }
+@media (max-width: 520px) {
+  .legend, .row { grid-template-columns: minmax(0, 1fr) repeat(7, 28px); gap: 4px; }
+  .legend { padding: 0 12px; }
+  .row { padding: 10px 12px; }
+  .dot { width: 28px; height: 28px; border-radius: 6px; }
+  .streak { display: none; }
+  .legend .sp { display: none; }
+}
+
+/* journal */
+.moods { display: flex; gap: 8px; flex-wrap: wrap; }
+.mood { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.mood[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.entry { display: flex; flex-direction: column; gap: 8px; }
+.entry header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.entry time { font-family: var(--font-display); font-weight: 600; }
+.entry .tag { font-size: .8rem; color: var(--accent); }
+.entry p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.entries { display: flex; flex-direction: column; gap: 12px; }
+.example { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.note { font-size: .82rem; color: var(--muted); }
+.hide { display: none; }
+@media (prefers-reduced-motion: no-preference) { .btn, .dot, .mood { transition: background .15s, border-color .15s; } }
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="brand">ruang pribadi</div>
+    <nav class="tabs" aria-label="Halaman">
+      <a href="#about" data-tab="about">About</a>
+      <a href="#habits" data-tab="habits">Habits</a>
+      <a href="#journal" data-tab="journal">Journal</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- ABOUT -->
+  <section class="view" id="v-about">
+    <h1 class="hello">Hai, aku <em id="a-name-out"></em>.</h1>
+    <p id="a-bio-out" style="max-width:60ch"></p>
+    <div class="facts panel" id="a-facts"></div>
+    <div>
+      <button class="btn ghost" id="a-toggle" type="button">Edit about me</button>
+    </div>
+    <form class="panel form-grid hide" id="a-form">
+      <div class="field"><label for="a-name">Nama</label><input class="in" id="a-name" autocomplete="off"></div>
+      <div class="field"><label for="a-bio">Bio singkat</label><textarea class="in" id="a-bio"></textarea></div>
+      <div class="field"><label for="a-learn">Lagi belajar</label><input class="in" id="a-learn" autocomplete="off"></div>
+      <div class="field"><label for="a-listen">Lagi dengerin</label><input class="in" id="a-listen" autocomplete="off"></div>
+      <div class="field"><label for="a-base">Kota</label><input class="in" id="a-base" autocomplete="off"></div>
+      <div><button class="btn" type="submit">Simpan</button></div>
+    </form>
+  </section>
+
+  <!-- HABITS -->
+  <section class="view" id="v-habits">
+    <div class="head">
+      <div>
+        <h2>Habit tracker</h2>
+        <p class="sub" id="h-date"></p>
+      </div>
+      <div class="summary" id="h-summary"></div>
+    </div>
+    <div>
+      <div class="legend" id="h-legend"></div>
+    </div>
+    <div class="habit-list" id="h-list"></div>
+    <form class="add" id="h-form">
+      <label class="hide" for="h-new">Habit baru</label>
+      <input class="in" id="h-new" placeholder="Habit baru, misal: minum 2 liter air" maxlength="60" autocomplete="off">
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <p class="note">Klik kotak untuk menandai hari itu. Habit di bawah ini contoh, hapus kapan saja.</p>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="v-journal">
+    <div class="head">
+      <div>
+        <h2>Journal</h2>
+        <p class="sub" id="j-count"></p>
+      </div>
+    </div>
+    <form class="panel form-grid" id="j-form">
+      <div class="field"><label for="j-title">Judul (opsional)</label><input class="in" id="j-title" maxlength="80" autocomplete="off"></div>
+      <div class="field"><label for="j-text">Hari ini</label><textarea class="in" id="j-text" placeholder="Tulis apa aja yang lagi ada di kepala."></textarea></div>
+      <div class="field">
+        <label id="j-mood-l">Mood</label>
+        <div class="moods" id="j-moods" role="group" aria-labelledby="j-mood-l"></div>
+      </div>
+      <div><button class="btn" type="submit">Simpan entri</button></div>
+    </form>
+    <div class="entries" id="j-list"></div>
+    <p class="note">Semua data tersimpan di browser ini saja. Ganti device atau hapus data situs, dan isinya ikut hilang.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  // ---------- storage (falls back to memory if the browser blocks it) ----------
+  var KEY = "ruang-pribadi-v1";
+  var memory = null;
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return memory;
+  }
+  function save() {
+    memory = state;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+
+  function dayKey(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  var today = new Date();
+  var days = [];
+  for (var i = 6; i >= 0; i--) { var d = new Date(today); d.setDate(today.getDate() - i); days.push(d); }
+  var DAY = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  var MONTH = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+  var defaults = {
+    about: {
+      name: "kamu",
+      bio: "Halaman ini punyamu. Klik Edit about me untuk menulis siapa dirimu, apa yang lagi kamu kerjain, dan apa yang kamu suka.",
+      learn: "Ekonomi, matematika, bikin website dari nol",
+      listen: "City lights at night, L'amour toujours",
+      base: ""
+    },
+    habits: [
+      { id: "h1", name: "Belajar coding 30 menit", log: {}, example: true },
+      { id: "h2", name: "Olahraga", log: {}, example: true },
+      { id: "h3", name: "Baca sebelum tidur", log: {}, example: true }
+    ],
+    journal: [
+      { id: "j1", at: Date.now(), title: "Entri contoh", text: "Ini contoh entri. Tulis yang pertama di atas, lalu hapus yang ini kalau sudah tidak perlu.", mood: "tenang", example: true }
+    ]
+  };
+  var state = load() || JSON.parse(JSON.stringify(defaults));
+  state.about = state.about || defaults.about;
+  state.habits = state.habits || [];
+  state.journal = state.journal || [];
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "class") n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- routing ----------
+  var TABS = ["about", "habits", "journal"];
+  function route() {
+    var h = (location.hash || "").slice(1);
+    if (TABS.indexOf(h) < 0) h = "about";
+    TABS.forEach(function (t) {
+      $("v-" + t).classList.toggle("on", t === h);
+      var a = document.querySelector('[data-tab="' + t + '"]');
+      if (t === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- about ----------
+  function renderAbout() {
+    var a = state.about;
+    $("a-name-out").textContent = a.name || "kamu";
+    $("a-bio-out").textContent = a.bio || "";
+    var f = $("a-facts"); f.innerHTML = "";
+    [["Lagi belajar", a.learn], ["Lagi dengerin", a.listen], ["Kota", a.base]].forEach(function (p) {
+      if (!p[1]) return;
+      f.appendChild(el("div", { class: "fact" }, [el("span", { text: p[0] }), el("span", { text: p[1] })]));
+    });
+    f.classList.toggle("hide", !f.children.length);
+  }
+  $("a-toggle").addEventListener("click", function () {
+    var form = $("a-form");
+    var open = form.classList.toggle("hide") === false;
+    if (open) {
+      $("a-name").value = state.about.name || "";
+      $("a-bio").value = state.about.bio || "";
+      $("a-learn").value = state.about.learn || "";
+      $("a-listen").value = state.about.listen || "";
+      $("a-base").value = state.about.base || "";
+      $("a-name").focus();
+    }
+    this.textContent = open ? "Tutup editor" : "Edit about me";
+  });
+  $("a-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    state.about = { name: $("a-name").value.trim(), bio: $("a-bio").value.trim(), learn: $("a-learn").value.trim(), listen: $("a-listen").value.trim(), base: $("a-base").value.trim() };
+    save(); renderAbout();
+    $("a-form").classList.add("hide"); $("a-toggle").textContent = "Edit about me";
+  });
+
+  // ---------- habits ----------
+  function streakOf(h) {
+    var n = 0, d = new Date(today);
+    if (!h.log[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (h.log[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function renderHabits() {
+    $("h-date").textContent = DAY[today.getDay()] + ", " + today.getDate() + " " + MONTH[today.getMonth()] + " " + today.getFullYear();
+    var lg = $("h-legend"); lg.innerHTML = "";
+    lg.appendChild(el("span"));
+    days.forEach(function (d, i) {
+      var isToday = i === days.length - 1;
+      lg.appendChild(el("span", { class: isToday ? "today" : "", text: isToday ? "Hari ini" : DAY[d.getDay()] + " " + d.getDate() }));
+    });
+    lg.appendChild(el("span", { class: "sp" }));
+    lg.style.gridTemplateColumns = "";
+
+    var list = $("h-list"); list.innerHTML = "";
+    var done = 0, total = 0, best = 0;
+    state.habits.forEach(function (h) {
+      var row = el("div", { class: "row" });
+      var s = streakOf(h); if (s > best) best = s;
+      var name = el("div", { class: "hname", text: h.name });
+      if (h.example) name.appendChild(el("small", { text: "contoh" }));
+      row.appendChild(name);
+      days.forEach(function (d) {
+        var k = dayKey(d), on = !!h.log[k];
+        total++; if (on) done++;
+        var b = el("button", { class: "dot", type: "button", "aria-pressed": on ? "true" : "false", "aria-label": h.name + ", " + d.getDate() + " " + MONTH[d.getMonth()] });
+        b.addEventListener("click", function () {
+          if (h.log[k]) delete h.log[k]; else h.log[k] = 1;
+          save(); renderHabits();
+        });
+        row.appendChild(b);
+      });
+      var st = el("div", { class: "streak" }, [document.createTextNode(String(s)), el("small", { text: "hari beruntun" })]);
+      row.appendChild(st);
+      var del = el("button", { class: "btn ghost tiny", type: "button", text: "Hapus", "aria-label": "Hapus " + h.name });
+      del.style.marginTop = "4px";
+      del.addEventListener("click", function () {
+        state.habits = state.habits.filter(function (x) { return x.id !== h.id; });
+        save(); renderHabits();
+      });
+      name.appendChild(del);
+      list.appendChild(row);
+    });
+    if (!state.habits.length) list.appendChild(el("p", { class: "panel sub", text: "Belum ada habit. Tambah satu di bawah." }));
+
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var sm = $("h-summary"); sm.innerHTML = "";
+    sm.appendChild(el("div", {}, [el("b", { text: pct + "%" }), el("span", { text: "selesai 7 hari terakhir" })]));
+    sm.appendChild(el("div", {}, [el("b", { text: String(best) }), el("span", { text: "streak terbaik" })]));
+  }
+  $("h-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("h-new").value.trim(); if (!v) return;
+    state.habits.push({ id: uid(), name: v, log: {} });
+    $("h-new").value = ""; save(); renderHabits();
+  });
+
+  // ---------- journal ----------
+  var MOODS = ["semangat", "tenang", "biasa aja", "capek", "campur aduk"];
+  var mood = "";
+  function renderMoods() {
+    var box = $("j-moods"); box.innerHTML = "";
+    MOODS.forEach(function (m) {
+      var b = el("button", { class: "mood", type: "button", text: m, "aria-pressed": mood === m ? "true" : "false" });
+      b.addEventListener("click", function () { mood = mood === m ? "" : m; renderMoods(); });
+      box.appendChild(b);
+    });
+  }
+  function fmt(ts) {
+    var d = new Date(ts), hh = d.getHours(), mm = d.getMinutes();
+    return d.getDate() + " " + MONTH[d.getMonth()] + " " + d.getFullYear() + ", " + (hh < 10 ? "0" : "") + hh + "." + (mm < 10 ? "0" : "") + mm;
+  }
+  function renderJournal() {
+    var list = $("j-list"); list.innerHTML = "";
+    var items = state.journal.slice().sort(function (a, b) { return b.at - a.at; });
+    $("j-count").textContent = items.length + " entri";
+    items.forEach(function (j) {
+      var head = el("header", {}, [el("time", { text: fmt(j.at) })]);
+      if (j.mood) head.appendChild(el("span", { class: "tag", text: j.mood }));
+      var card = el("article", { class: "panel entry" }, [head]);
+      if (j.example) card.insertBefore(el("span", { class: "example", text: "contoh" }), head);
+      if (j.title) card.appendChild(el("h3", { text: j.title }));
+      card.appendChild(el("p", { text: j.text }));
+      var del = el("button", { class: "btn ghost tiny", type: "button", text: "Hapus" });
+      del.style.alignSelf = "flex-start";
+      del.addEventListener("click", function () {
+        state.journal = state.journal.filter(function (x) { return x.id !== j.id; });
+        save(); renderJournal();
+      });
+      card.appendChild(del);
+      list.appendChild(card);
+    });
+    if (!items.length) list.appendChild(el("p", { class: "panel sub", text: "Belum ada entri. Tulis yang pertama di atas." }));
+  }
+  $("j-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = $("j-text").value.trim(); if (!text) { $("j-text").focus(); return; }
+    state.journal.push({ id: uid(), at: Date.now(), title: $("j-title").value.trim(), text: text, mood: mood });
+    $("j-title").value = ""; $("j-text").value = ""; mood = "";
+    save(); renderMoods(); renderJournal();
+  });
+
+  renderAbout(); renderHabits(); renderMoods(); renderJournal(); route();
+})();
+</script>
+
+</body>
+</html>
