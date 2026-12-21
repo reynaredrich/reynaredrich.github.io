@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS - Personal Life System</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+
+  <h2>NEXUS</h2>
+  <p class="subtitle">PERSONAL LIFE SYSTEM</p>
+
+  <p class="menu-title">GENERAL</p>
+  <a href="#" class="active" data-page="overview"><i data-lucide="layout-grid"></i>Overview</a>
+  <a href="#" data-page="calendar"><i data-lucide="calendar"></i>Calendar</a>
+  <a href="#" data-page="todo"><i data-lucide="list-todo"></i>To-Do List</a>
+
+  <p class="menu-title">DAILY LIFE</p>
+  <a href="#" data-page="habits"><i data-lucide="repeat-2"></i>Habit Tracker</a>
+  <a href="#" data-page="journal"><i data-lucide="book-open"></i>Journal</a>
+  <a href="#" data-page="notes"><i data-lucide="notebook-pen"></i>Notes</a>
+
+  <p class="menu-title">WELLNESS</p>
+  <a href="#" data-page="mood"><i data-lucide="heart"></i>Mood Tracker</a>
+  <a href="#" data-page="sleep"><i data-lucide="moon-star"></i>Sleep Tracker</a>
+  <a href="#" data-page="water"><i data-lucide="droplets"></i>Water Tracker</a>
+
+  <p class="menu-title">FINANCE</p>
+  <a href="#" data-page="finance"><i data-lucide="wallet"></i>Overview</a>
+  <a href="#" data-page="savings"><i data-lucide="piggy-bank"></i>Savings</a>
+  <a href="#" data-page="transactions"><i data-lucide="arrow-left-right"></i>Transactions</a>
+
+  <p class="menu-title">PERSONAL GROWTH</p>
+  <a href="#" data-page="goals"><i data-lucide="target"></i>Goals</a>
+  <a href="#" data-page="learning"><i data-lucide="graduation-cap"></i>Learning</a>
+  <a href="#" data-page="analytics"><i data-lucide="chart-no-axes-combined"></i>Analytics</a>
+
+  <p class="menu-title">PREFERENCES</p>
+  <a href="#" data-page="settings"><i data-lucide="settings"></i>Settings</a>
+
+</div>
+
+<div class="content">
+
+  <section id="overview" class="page active">
+    <h1>Overview</h1>
+    <p class="overview-greeting" id="overviewGreeting">Welcome back.</p>
+    <p class="overview-date" id="overviewDate"></p>
+
+    <div class="grid2 wrap" id="overviewStats"></div>
+
+    <div class="card wrap">
+      <p class="card-label">TODAY'S EVENTS</p>
+      <div id="overviewEvents"></div>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">PRIORITY TASKS</p>
+      <div id="overviewTasks"></div>
+    </div>
+  </section>
+
+  <section id="calendar" class="page">
+    <h1>Calendar</h1>
+
+    <div class="card wrap">
+      <div class="cal-head">
+        <button class="btn ghost" id="calPrev">‹</button>
+        <span id="calTitle"></span>
+        <button class="btn ghost" id="calNext">›</button>
+      </div>
+      <div class="cal-week">
+        <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label" id="calDayTitle"></p>
+      <div class="row">
+        <input class="field grow" id="calInput" placeholder="New event...">
+        <button class="btn" id="calAdd">Add</button>
+      </div>
+      <div id="calEvents"></div>
+    </div>
+  </section>
+  <section id="todo" class="page">
+  <h1>To-Do List</h1>
+
+  <div class="habit-form">
+    <input id="todoInput" placeholder="New task...">
+    <select id="todoPriority">
+      <option value="high">High</option>
+      <option value="medium" selected>Medium</option>
+      <option value="low">Low</option>
+    </select>
+    <button id="todoAdd">Add</button>
+  </div>
+
+  <p id="todoCount" class="todo-count"></p>
+  <button id="todoClear" class="clear-btn">Clear completed</button>
+  <div id="todoList"></div>
+</section>
+
+  <section id="habits" class="page">
+    <h1>Habit Tracker</h1>
+
+    <div class="habit-progress">
+      <div class="habit-progress-top">
+        <span>MY DAILY HABITS</span>
+        <span id="habitCount">0/0 completed</span>
+      </div>
+      <div class="bar"><div id="habitBar"></div></div>
+    </div>
+
+    <div class="habit-form">
+      <input id="habitInput" placeholder="New habit...">
+      <select id="habitCat">
+        <option>Personal Development</option>
+        <option>Health & Wellness</option>
+        <option>Daily Routine</option>
+        <option>Finance</option>
+        <option>Mental & Emotional</option>
+      </select>
+      <button id="habitAdd">Add</button>
+    </div>
+
+    <div id="habitList"></div>
+  </section>
+
+  <section id="journal" class="page">
+    <h1>Journal</h1>
+
+    <div class="card wrap">
+      <div class="row">
+        <input type="date" class="field" id="journalDate">
+      </div>
+      <textarea class="field area" id="journalText" placeholder="How was your day?"></textarea>
+      <div class="row">
+        <button class="btn ghost" id="journalDelete">Delete</button>
+        <button class="btn grow" id="journalSave">Save entry</button>
+      </div>
+      <p class="muted small" id="journalStatus"></p>
+    </div>
+
+    <p class="card-label wrap">PAST ENTRIES</p>
+    <div class="wrap" id="journalList"></div>
+  </section>
+  <section id="notes" class="page">
+    <h1>Notes</h1>
+
+    <div class="card wrap">
+      <input class="field" id="noteTitle" placeholder="Title">
+      <textarea class="field area" id="noteBody" placeholder="Write something..."></textarea>
+      <div class="row">
+        <button class="btn ghost" id="noteCancel" hidden>Cancel</button>
+        <button class="btn grow" id="noteSave">Add note</button>
+      </div>
+    </div>
+
+    <div class="note-grid" id="noteList"></div>
+  </section>
+  <section id="mood" class="page">
+  <h1>Mood Tracker</h1>
+  <p class="mood-question">How are you feeling today?</p>
+  <div id="moodOptions" class="mood-options"></div>
+
+  <h3 class="mood-sub">LAST 7 DAYS</h3>
+  <div id="moodWeek" class="mood-week"></div>
+</section>
+  <section id="sleep" class="page">
+  <h1>Sleep Tracker</h1>
+
+  <div class="sleep-card">
+    <p class="sleep-label">LAST NIGHT</p>
+    <p class="sleep-number" id="sleepToday">--</p>
+    <p class="sleep-sub" id="sleepSub">No data yet.</p>
+    <div class="bar"><div id="sleepBar"></div></div>
+  </div>
+
+  <div class="sleep-stats">
+    <div class="sleep-stat"><span id="sleepAvg">--</span><small>7-DAY AVG</small></div>
+    <div class="sleep-stat"><span id="sleepAvgQ">--</span><small>AVG QUALITY</small></div>
+  </div>
+
+  <div class="sleep-card">
+    <p class="sleep-label">LOG TODAY'S SLEEP</p>
+
+    <div class="sleep-times">
+      <label>Bedtime
+        <input type="time" id="sleepBed" value="23:00">
+      </label>
+      <label>Wake up
+        <input type="time" id="sleepWake" value="07:00">
+      </label>
+    </div>
+
+    <p class="sleep-label">QUALITY</p>
+    <div id="sleepStars" class="sleep-stars"></div>
+
+    <div class="sleep-buttons">
+      <button id="sleepDelete">Delete</button>
+      <button id="sleepSave">Save</button>
+    </div>
+  </div>
+
+  <div class="sleep-card">
+    <p class="sleep-label">LAST 7 DAYS</p>
+    <div id="sleepWeek" class="sleep-week"></div>
+  </div>
+</section>
+  <section id="water" class="page">
+  <h1>Water Tracker</h1>
+
+  <div class="water-card">
+    <p class="water-number"><span id="waterCount">0</span> / <span id="waterGoal">10</span></p>
+    <p class="water-label">glasses today</p>
+    <div class="bar"><div id="waterBar"></div></div>
+
+    <div class="water-buttons">
+      <button id="waterMinus">−</button>
+      <button id="waterPlus">+ Add glass</button>
+    </div>
+  </div>
+</section>
+  <section id="finance" class="page">
+    <h1>Finance Overview</h1>
+
+    <div class="grid2 wrap">
+      <div class="stat"><span class="stat-num" id="finSaved">--</span><small class="stat-label">TOTAL SAVINGS</small></div>
+      <div class="stat"><span class="stat-num" id="finBalance">--</span><small class="stat-label">BALANCE THIS MONTH</small></div>
+      <div class="stat"><span class="stat-num" id="finIncome">--</span><small class="stat-label">INCOME THIS MONTH</small></div>
+      <div class="stat"><span class="stat-num" id="finExpense">--</span><small class="stat-label">EXPENSE THIS MONTH</small></div>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">SPENDING BY CATEGORY · THIS MONTH</p>
+      <div id="finCats"></div>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">RECENT TRANSACTIONS</p>
+      <div id="finRecent"></div>
+    </div>
+  </section>
+  <section id="savings" class="page">
+    <h1>Savings</h1>
+
+    <div class="stat wrap">
+      <span class="stat-num" id="savTotal">Rp 0</span>
+      <small class="stat-label">TOTAL SAVED</small>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">NEW SAVINGS GOAL</p>
+      <div class="row">
+        <input class="field grow" id="savName" placeholder="e.g. Emergency fund">
+        <input class="field grow" id="savTarget" type="number" inputmode="numeric" min="0" placeholder="Target (Rp)">
+        <button class="btn" id="savAdd">Add</button>
+      </div>
+    </div>
+
+    <div class="wrap" id="savList"></div>
+  </section>
+  <section id="transactions" class="page">
+    <h1>Transactions</h1>
+
+    <div class="card wrap">
+      <div class="row">
+        <select class="field" id="txType">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <select class="field grow" id="txCat"></select>
+      </div>
+      <div class="row">
+        <input class="field grow" id="txAmount" type="number" inputmode="numeric" min="0" placeholder="Amount (Rp)">
+        <input class="field" id="txDate" type="date">
+      </div>
+      <div class="row">
+        <input class="field grow" id="txNote" placeholder="Note (optional)">
+        <button class="btn" id="txAdd">Add</button>
+      </div>
+    </div>
+
+    <div class="card wrap">
+      <div class="cal-head">
+        <button class="btn ghost" id="txPrev">‹</button>
+        <span id="txMonth"></span>
+        <button class="btn ghost" id="txNext">›</button>
+      </div>
+
+      <div class="grid2">
+        <div class="stat"><span class="stat-num" id="txIncome">--</span><small class="stat-label">INCOME</small></div>
+        <div class="stat"><span class="stat-num" id="txExpense">--</span><small class="stat-label">EXPENSE</small></div>
+      </div>
+      <p class="muted small" id="txBalance"></p>
+
+      <div id="txList"></div>
+    </div>
+  </section>
+  <section id="goals" class="page">
+    <h1>Goals</h1>
+
+    <div class="card wrap">
+      <p class="card-label">NEW GOAL</p>
+      <div class="row">
+        <input class="field grow" id="goalInput" placeholder="e.g. Finish my website">
+        <input class="field" id="goalDate" type="date">
+        <button class="btn" id="goalAdd">Add</button>
+      </div>
+    </div>
+
+    <p class="muted small wrap" id="goalCount"></p>
+    <div class="wrap" id="goalList"></div>
+  </section>
+  <section id="learning" class="page">
+    <h1>Learning</h1>
+
+    <div class="card wrap">
+      <p class="card-label">NEW LEARNING ITEM</p>
+      <div class="row">
+        <input class="field grow" id="learnName" placeholder="e.g. Atomic Habits">
+        <select class="field" id="learnType">
+          <option>Book</option>
+          <option>Course</option>
+          <option>Skill</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="row">
+        <input class="field grow" id="learnTotal" type="number" inputmode="numeric" min="1" placeholder="Total (pages / lessons / hours)">
+        <button class="btn" id="learnAdd">Add</button>
+      </div>
+    </div>
+
+    <p class="muted small wrap" id="learnCount"></p>
+    <div class="wrap" id="learnList"></div>
+  </section>
+  <section id="analytics" class="page">
+    <h1>Analytics</h1>
+
+    <div class="grid2 wrap" id="anStats"></div>
+
+    <div class="card wrap">
+      <p class="card-label">WATER · LAST 14 DAYS (GLASSES)</p>
+      <div class="chart-cols" id="anWater"></div>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">SLEEP · LAST 14 DAYS (HOURS)</p>
+      <div class="chart-cols" id="anSleep"></div>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">MOOD · LAST 30 DAYS</p>
+      <div id="anMood"></div>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">INCOME VS EXPENSE · LAST 6 MONTHS</p>
+      <div class="chart-cols" id="anCash"></div>
+      <p class="legend">
+        <span><i class="legend-dot income"></i>Income</span>
+        <span><i class="legend-dot expense"></i>Expense</span>
+      </p>
+    </div>
+  </section>
+  <section id="settings" class="page">
+    <h1>Settings</h1>
+
+    <div class="card wrap">
+      <p class="card-label">PROFILE &amp; GOALS</p>
+
+      <label class="form-label">Your name
+        <input class="field" id="setName" placeholder="Used in the Overview greeting">
+      </label>
+      <label class="form-label">Water goal (glasses per day)
+        <input class="field" id="setWater" type="number" inputmode="numeric" min="1" max="50">
+      </label>
+      <label class="form-label">Sleep goal (hours per night)
+        <input class="field" id="setSleep" type="number" inputmode="decimal" min="1" max="16" step="0.5">
+      </label>
+
+      <button class="btn" id="setSave">Save settings</button>
+      <p class="muted small" id="setMsg"></p>
+    </div>
+
+    <div class="card wrap">
+      <p class="card-label">DATA</p>
+      <p class="muted small">Everything is stored in this browser only. Export a backup once in a while.</p>
+      <div class="row">
+        <button class="btn ghost grow" id="dataExport">Export backup</button>
+        <label class="btn ghost grow">Import backup
+          <input type="file" id="dataImport" accept=".json,application/json" hidden>
+        </label>
+      </div>
+      <button class="btn danger" id="dataReset">Reset all data</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
