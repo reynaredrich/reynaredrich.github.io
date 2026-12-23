@@ -1,1 +1,0 @@
-# reynaredrich.github.io
